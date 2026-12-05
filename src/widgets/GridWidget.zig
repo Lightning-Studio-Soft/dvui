@@ -625,7 +625,7 @@ pub const CellWidget = struct {
 
                 // bump up cell min size to account for possible icon
                 const h = opts.fontGet().textHeight();
-                const w = dvui.iconWidth("chevron_small_up", dvui.entypo.chevron_small_up, h) catch h;
+                const w = dvui.iconWidth("chevron_small_up", dvui.lucide.chevron_up, h) catch h;
                 self.data().min_size.w += w;
 
                 break :blk clicked;
@@ -633,12 +633,12 @@ pub const CellWidget = struct {
             .ascending => dvui.buttonLabelAndIcon(src, .{
                 .label = text,
                 .icon_label = "sorted ascending",
-                .tvg_bytes = dvui.entypo.chevron_small_up,
+                .tvg_bytes = dvui.lucide.chevron_up,
             }, opts),
             .descending => dvui.buttonLabelAndIcon(src, .{
                 .label = text,
                 .icon_label = "sorted descending",
-                .tvg_bytes = dvui.entypo.chevron_small_down,
+                .tvg_bytes = dvui.lucide.chevron_down,
             }, opts),
         };
 

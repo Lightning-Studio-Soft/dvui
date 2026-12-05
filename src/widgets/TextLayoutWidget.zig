@@ -1989,7 +1989,7 @@ pub fn touchEditingMenu(self: *TextLayoutWidget) void {
     if (dvui.buttonIcon(
         @src(),
         "select all",
-        dvui.entypo.swap,
+        dvui.lucide.arrow_right_left,
         .{},
         .{},
         .{ .min_size_content = .{ .h = 20 }, .margin = Rect.all(2) },
@@ -2000,7 +2000,7 @@ pub fn touchEditingMenu(self: *TextLayoutWidget) void {
     if (dvui.buttonIcon(
         @src(),
         "copy",
-        dvui.entypo.copy,
+        dvui.lucide.copy,
         .{},
         .{},
         .{ .min_size_content = .{ .h = 20 }, .margin = Rect.all(2) },

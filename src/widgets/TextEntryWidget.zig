@@ -243,14 +243,14 @@ pub fn init(self: *TextEntryWidget, src: std.builtin.SourceLocation, init_opts: 
         });
         defer hbox.deinit();
 
-        if (dvui.buttonIcon(@src(), "paste", dvui.entypo.clipboard, .{}, .{}, .{
+        if (dvui.buttonIcon(@src(), "paste", dvui.lucide.clipboard, .{}, .{}, .{
             .min_size_content = .{ .h = 20 },
             .margin = Rect.all(2),
         })) {
             self.paste();
         }
 
-        if (dvui.buttonIcon(@src(), "select all", dvui.entypo.swap, .{}, .{}, .{
+        if (dvui.buttonIcon(@src(), "select all", dvui.lucide.arrow_right_left, .{}, .{}, .{
             .min_size_content = .{ .h = 20 },
             .margin = Rect.all(2),
         })) {
@@ -259,14 +259,14 @@ pub fn init(self: *TextEntryWidget, src: std.builtin.SourceLocation, init_opts: 
 
         // a password field offers no Cut or Copy (they do nothing there)
         if (self.init_opts.password_char == null) {
-            if (dvui.buttonIcon(@src(), "cut", dvui.entypo.scissors, .{}, .{}, .{
+            if (dvui.buttonIcon(@src(), "cut", dvui.lucide.scissors, .{}, .{}, .{
                 .min_size_content = .{ .h = 20 },
                 .margin = Rect.all(2),
             })) {
                 self.cut();
             }
 
-            if (dvui.buttonIcon(@src(), "copy", dvui.entypo.copy, .{}, .{}, .{
+            if (dvui.buttonIcon(@src(), "copy", dvui.lucide.copy, .{}, .{}, .{
                 .min_size_content = .{ .h = 20 },
                 .margin = Rect.all(2),
             })) {

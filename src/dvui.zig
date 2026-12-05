@@ -72,6 +72,8 @@ pub const Debug = @import("Debug.zig");
 pub const Profiler = @import("Profiler.zig");
 
 pub const entypo = @import("icons/entypo.zig");
+/// The icons the library itself draws (Lucide, ISC; `icons/lucide.zig`).
+pub const lucide = @import("icons/lucide.zig");
 
 // Note : Import widgets this way (i.e. importing them via `src/import_widgets.zig`
 // so they are nicely referenced in docs.
@@ -2674,7 +2676,7 @@ pub fn windowHeader(str: []const u8, right_str: []const u8, openflag: ?*bool) Re
         if (dvui.buttonIcon(
             @src(),
             "close",
-            entypo.cross,
+            lucide.x,
             .{},
             .{},
             opts,
@@ -3205,7 +3207,7 @@ pub fn suggestion(te: *TextEntryWidget, init_opts: SuggestionInitOptions) *Sugge
         if (dvui.buttonIcon(
             src,
             "combobox_triangle",
-            entypo.chevron_small_down,
+            lucide.chevron_down,
             .{},
             .{},
             .{ .expand = .ratio, .margin = dvui.Rect.all(2), .gravity_x = 1.0, .tab_index = 0 },
@@ -3397,12 +3399,12 @@ pub fn expander(src: std.builtin.SourceLocation, label_str: []const u8, init_opt
     }
 
     if (expanded.*) {
-        icon(@src(), "down_arrow", entypo.triangle_down, .{}, .{ .gravity_y = 0.5, .role = .none });
+        icon(@src(), "down_arrow", lucide.chevron_down, .{}, .{ .gravity_y = 0.5, .role = .none });
     } else {
         icon(
             @src(),
             "right_arrow",
-            entypo.triangle_right,
+            lucide.chevron_right,
             .{},
             .{ .gravity_y = 0.5, .role = .none },
         );

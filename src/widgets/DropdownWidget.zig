@@ -98,7 +98,7 @@ pub fn init(self: *DropdownWidget, src: std.builtin.SourceLocation, init_opts: I
         dvui.icon(
             @src(),
             "dropdown_triangle",
-            dvui.entypo.chevron_small_down,
+            dvui.lucide.chevron_down,
             .{},
             self.options.strip().override(.{ .gravity_y = 0.5, .gravity_x = 1.0, .role = .none }),
         );

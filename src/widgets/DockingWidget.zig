@@ -435,7 +435,7 @@ fn drawHeader(self: *Dockspace, node: Layout.NodeIndex, leaf: Layout.Node.Leaf) 
                     const close_tag = std.fmt.allocPrint(dvui.currentWindow().arena(), "docktab_close:{s}", .{slug}) catch null;
                     // Processed before the tab's own click handling below, so a
                     // close click isn't also read as a tab-select.
-                    if (dvui.buttonIcon(@src(), "docktab_close", dvui.entypo.cross, .{}, .{}, .{
+                    if (dvui.buttonIcon(@src(), "docktab_close", dvui.lucide.x, .{}, .{}, .{
                         .id_extra = slugIdExtra(slug),
                         .tag = close_tag,
                         .gravity_y = 0.5,
