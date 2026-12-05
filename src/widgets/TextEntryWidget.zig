@@ -257,18 +257,21 @@ pub fn init(self: *TextEntryWidget, src: std.builtin.SourceLocation, init_opts: 
             self.textLayout.selection.selectAll();
         }
 
-        if (dvui.buttonIcon(@src(), "cut", dvui.entypo.scissors, .{}, .{}, .{
-            .min_size_content = .{ .h = 20 },
-            .margin = Rect.all(2),
-        })) {
-            self.cut();
-        }
+        // a password field offers no Cut or Copy (they do nothing there)
+        if (self.init_opts.password_char == null) {
+            if (dvui.buttonIcon(@src(), "cut", dvui.entypo.scissors, .{}, .{}, .{
+                .min_size_content = .{ .h = 20 },
+                .margin = Rect.all(2),
+            })) {
+                self.cut();
+            }
 
-        if (dvui.buttonIcon(@src(), "copy", dvui.entypo.copy, .{}, .{}, .{
-            .min_size_content = .{ .h = 20 },
-            .margin = Rect.all(2),
-        })) {
-            self.copy();
+            if (dvui.buttonIcon(@src(), "copy", dvui.entypo.copy, .{}, .{}, .{
+                .min_size_content = .{ .h = 20 },
+                .margin = Rect.all(2),
+            })) {
+                self.copy();
+            }
         }
     }
 
@@ -1258,7 +1261,10 @@ fn insertText(self: *TextEntryWidget, text: []const u8) void {
     }
 }
 
+/// A password field (`password_char` set) does nothing: its real text never
+/// reaches the clipboard, and a cut that cannot copy does not delete either.
 pub fn cut(self: *TextEntryWidget) void {
+    if (self.init_opts.password_char != null) return;
     var sel = self.textLayout.selectionGet(self.len);
     if (!sel.empty()) {
         // copy selection to clipboard
@@ -1274,9 +1280,11 @@ pub fn cut(self: *TextEntryWidget) void {
     }
 }
 
-/// This could use textLayout.copy(), but that doesn't work if we have a masked
-/// password field (textLayout only sees the password char).
+/// Copies the real text of the selection (textLayout only sees what it draws).
+/// A password field (`password_char` set) copies nothing: its real text never
+/// reaches the clipboard.
 pub fn copy(self: *TextEntryWidget) void {
+    if (self.init_opts.password_char != null) return;
     var sel = self.textLayout.selectionGet(self.len);
     if (!sel.empty()) {
         // copy selection to clipboard
@@ -1681,4 +1689,54 @@ test "text delete to line start and end multiline" {
     try dvui.testing.pressKey(.delete, ctrl_shift);
     try dvui.testing.settle(Local.frame);
     try std.testing.expectEqualStrings("abc\n\nghi", Local.text);
+}
+
+test "a password field never puts its real text on the clipboard" {
+    var t = try dvui.testing.init(.{});
+    defer t.deinit();
+
+    const Local = struct {
+        var text: []const u8 = "";
+        var reset: ?[]const u8 = null;
+
+        fn frame() !dvui.App.Result {
+            var entry: TextEntryWidget = undefined;
+            entry.init(@src(), .{ .password_char = "*" }, .{ .tag = "entry" });
+            defer entry.deinit();
+
+            if (reset) |s| {
+                entry.textSet(s, false);
+                reset = null;
+            }
+
+            entry.processEvents();
+            entry.draw();
+            text = entry.getText();
+            return .ok;
+        }
+    };
+
+    try dvui.testing.settle(Local.frame);
+    try dvui.testing.pressKey(.tab, .none);
+    try dvui.testing.settle(Local.frame);
+    try dvui.testing.expectFocused("entry");
+
+    Local.reset = "hunter2";
+    try dvui.testing.settle(Local.frame);
+    try std.testing.expectEqualStrings("hunter2", Local.text);
+
+    // Ctrl+A then Ctrl+C: the secret stays off the clipboard
+    try dvui.testing.pressKey(.a, .lcontrol);
+    try dvui.testing.settle(Local.frame);
+    try dvui.testing.pressKey(.c, .lcontrol);
+    try dvui.testing.settle(Local.frame);
+    if (t.backend.clipboard) |clip| try std.testing.expect(std.mem.indexOf(u8, clip, "hunter2") == null);
+
+    // Ctrl+X: nothing on the clipboard, and the field is left as it was
+    try dvui.testing.pressKey(.a, .lcontrol);
+    try dvui.testing.settle(Local.frame);
+    try dvui.testing.pressKey(.x, .lcontrol);
+    try dvui.testing.settle(Local.frame);
+    if (t.backend.clipboard) |clip| try std.testing.expect(std.mem.indexOf(u8, clip, "hunter2") == null);
+    try std.testing.expectEqualStrings("hunter2", Local.text);
 }
